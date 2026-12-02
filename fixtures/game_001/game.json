@@ -1,0 +1,140 @@
+{
+  "solution": {
+    "culprit": "Marcus Bell",
+    "motive": "He hid the stapler in the Finance cabinet so Finance could 'find' it and win the bonus vote for Hero of the Quarter.",
+    "method": "Badged into the awards room at 7:42pm Tuesday after the cleaners left, took the stapler, and locked it in the Finance cabinet at 7:50pm.",
+    "suspects": [
+      {
+        "name": "Marcus Bell",
+        "role": "Head of Finance",
+        "motive": "Desperate for Finance to win Hero of the Quarter",
+        "alibi": "Says he left at 6pm for the gym"
+      },
+      {
+        "name": "Dana Ruiz",
+        "role": "Facilities Manager",
+        "motive": "Thinks the Golden Stapler uses the wrong staple gauge",
+        "alibi": "Fixing the plinth light at 3pm, home by 5pm"
+      },
+      {
+        "name": "Priya Shah",
+        "role": "Events Coordinator",
+        "motive": "Wanted it as a prop for the holiday party",
+        "alibi": "At the venue walkthrough all evening"
+      },
+      {
+        "name": "Tom Achebe",
+        "role": "IT Support",
+        "motive": "Lost the stapler trivia contest last year",
+        "alibi": "On a late patching call until 9pm"
+      },
+      {
+        "name": "Lena Fischer",
+        "role": "Sales Director",
+        "motive": "Collects shiny trophies",
+        "alibi": "At a client dinner from 6pm"
+      }
+    ],
+    "clues": [
+      {
+        "id": "badge-log",
+        "location": "chat",
+        "points_to": "Marcus Bell",
+        "red_herring": false,
+        "summary": "Badge log shows Marcus entering the awards room at 7:42pm, breaking his gym alibi"
+      },
+      {
+        "id": "key-signout",
+        "location": "doc",
+        "points_to": "Marcus Bell",
+        "red_herring": false,
+        "summary": "Finance cabinet key signed out by M. Bell at 7:50pm"
+      },
+      {
+        "id": "finance-boast",
+        "location": "chat",
+        "points_to": "Marcus Bell",
+        "red_herring": false,
+        "summary": "Marcus boasts Finance will finally win Hero of the Quarter"
+      },
+      {
+        "id": "awards-memo",
+        "location": "doc",
+        "points_to": "Marcus Bell",
+        "red_herring": false,
+        "summary": "Rules memo: whoever returns a lost trophy earns a bonus Hero of the Quarter vote"
+      },
+      {
+        "id": "cleaning-log",
+        "location": "doc",
+        "points_to": "Marcus Bell",
+        "red_herring": false,
+        "summary": "Cleaners saw the stapler on its plinth at 6:15pm, so it vanished after 6:15"
+      },
+      {
+        "id": "gauge-rant",
+        "location": "chat",
+        "points_to": "Dana Ruiz",
+        "red_herring": true,
+        "summary": "Dana rants about staple gauges and was seen at the plinth"
+      },
+      {
+        "id": "work-order",
+        "location": "doc",
+        "points_to": "Dana Ruiz",
+        "red_herring": false,
+        "summary": "Work order shows Dana at the plinth at 3pm and badged out at 4:58pm, clearing her"
+      },
+      {
+        "id": "shiny-bag",
+        "location": "chat",
+        "points_to": "Lena Fischer",
+        "red_herring": true,
+        "summary": "Lena posts about a shiny thing in her bag; it is her own sales award"
+      }
+    ]
+  },
+  "clues": {
+    "badge-log": {
+      "location": "chat",
+      "title": "#security-alerts: weekly badge digest",
+      "content": "Tue 19:42  AWARDS-RM-2  BELL, M.  ENTRY\nTue 19:58  AWARDS-RM-2  BELL, M.  EXIT\nTue 21:03  SERVER-RM    ACHEBE, T. ENTRY"
+    },
+    "finance-boast": {
+      "location": "chat",
+      "title": "#finance-team, Monday 4:12pm",
+      "content": "Marcus Bell: Mark my words. This quarter Finance takes Hero of the Quarter. I have a plan. \ud83d\ude0e"
+    },
+    "gauge-rant": {
+      "location": "chat",
+      "title": "#facilities, Tuesday 2:55pm",
+      "content": "Dana Ruiz: Heading to the awards plinth. Still can't believe that 'trophy' takes 26/6 staples. Barbaric."
+    },
+    "shiny-bag": {
+      "location": "chat",
+      "title": "#sales-wins, Tuesday 5:50pm",
+      "content": "Lena Fischer: Something very shiny is coming home in my bag tonight \ud83d\udc40\ud83c\udfc6 (thank you, Northwind account!)"
+    },
+    "awards-memo": {
+      "location": "doc",
+      "title": "Hero of the Quarter: voting rules (draft)",
+      "content": "3. Any team that returns lost company property to its rightful place earns one bonus vote.\n4. Votes close Friday at noon."
+    },
+    "cleaning-log": {
+      "location": "doc",
+      "title": "Evening cleaning checklist, Tuesday",
+      "content": "6:15pm  Lobby and awards room. Dusted plinth. Golden Stapler polished. \u2714\n6:40pm  Kitchen. \u2714"
+    },
+    "key-signout": {
+      "location": "doc",
+      "title": "Finance cabinet key sign-out sheet",
+      "content": "| Date | Time out | Name | Reason |\n| Tue | 19:50 | M. Bell | \"filing\" |\n| Mon | 10:15 | J. Ortiz | Q3 receipts |"
+    },
+    "work-order": {
+      "location": "doc",
+      "title": "Facilities work order #4471",
+      "content": "Task: replace plinth spotlight bulb\nAssigned: D. Ruiz\nCompleted: Tue 15:20\nBadge-out: Tue 16:58 (main exit)"
+    }
+  },
+  "announcement": "BREAKING: The Golden Stapler is GONE. Last polished at 6:15pm Tuesday, its plinth sat empty by Wednesday morning. Five people were near the awards room that day: Marcus Bell, Dana Ruiz, Priya Shah, Tom Achebe and Lena Fischer. Find the culprit and the motive. Accuse with evidence."
+}

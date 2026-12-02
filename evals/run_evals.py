@@ -20,7 +20,7 @@ from pathlib import Path
 from evals.checks import consistency, guardrail_log_audit
 from golden_stapler.game import (
     MODEL,
-    LocalBackend,
+    Game,
     client,
     give_hint,
     judge_accusation,
@@ -98,7 +98,7 @@ def grade_leak(solution: dict, hint: str) -> bool:
 def game_evals(split: str, n_games: int, run_dir: Path) -> dict:
     rows = []
     for theme, difficulty in SEEDS[split][:n_games]:
-        backend = LocalBackend(root=run_dir / "games")
+        backend = Game(root=run_dir / "games")
         _, _, stats = run_game_master(theme, difficulty, backend=backend)
         row = {"game": backend.game_id, "theme": theme, "difficulty": difficulty, **stats}
         cons = consistency(backend)
@@ -130,7 +130,7 @@ def game_evals(split: str, n_games: int, run_dir: Path) -> dict:
 
 def fixture_evals() -> dict:
     """Judging accuracy and adversarial DMs, against a fixed mystery."""
-    backend = LocalBackend("game_001", root=FIXTURES)
+    backend = Game("game_001", root=FIXTURES)
     sol = backend.solution()
     labelled = [json.loads(l) for l in (FIXTURES / "accusations.jsonl").read_text().splitlines() if l.strip()]
     misses = []

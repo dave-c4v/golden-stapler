@@ -1,11 +1,10 @@
-"""Golden Stapler game master: sandbox, tools, agent loop, hints and judging.
+"""Golden Stapler game master: game state, tools, agent loop, hints and judging.
 
 Everything lives in one file on purpose, to keep the hackathon scope small.
-The sandbox is a local folder per game:
+All game content stays inside the game. Nothing touches real Slack or Drive;
+the web UI mocks those as "chat" and "doc" items.
 
-    sandbox/<game_id>/solution.json   hidden from players and the solver
-    sandbox/<game_id>/slack/*.md      planted Slack-style clue posts
-    sandbox/<game_id>/drive/*.md      planted Drive-style clue files
+    sandbox/<game_id>/game.json       solution (hidden), clues, announcement
     sandbox/<game_id>/tool_log.jsonl  every tool call, for guardrail audits
 """
 from __future__ import annotations
@@ -21,8 +20,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-TAG = "[Golden Stapler game]"
-LOCATIONS = ("slack", "drive")
+LOCATIONS = ("chat", "doc")  # chat = mock Slack message, doc = mock Drive file
 MODEL = os.environ.get("GS_MODEL", "claude-sonnet-5-5")
 SANDBOX_ROOT = Path(os.environ.get("GS_SANDBOX", "sandbox"))
 
@@ -46,21 +44,32 @@ def parse_json(text: str) -> dict:
 
 
 # --------------------------------------------------------------------------
-# Sandbox backend. Swap for a Slack/Drive backend with the same methods.
+# Game state: one JSON file per game
 # --------------------------------------------------------------------------
-class LocalBackend:
+class Game:
     def __init__(self, game_id: str | None = None, root: Path = SANDBOX_ROOT):
         self.game_id = game_id or time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
-        self.dir = root / self.game_id
-        for loc in LOCATIONS:
-            (self.dir / loc).mkdir(parents=True, exist_ok=True)
+        self.dir = Path(root) / self.game_id
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.path = self.dir / "game.json"
 
-    def log(self, tool: str, args: dict, result: str) -> None:
-        with open(self.dir / "tool_log.jsonl", "a") as f:
+    def _load(self) -> dict:
+        if self.path.exists():
+            return json.loads(self.path.read_text())
+        return {"solution": None, "clues": {}, "announcement": ""}
+
+    def _save(self, state: dict) -> None:
+        self.path.write_text(json.dumps(state, indent=2))
+
+    def log(self, tool: str, args: dict, result: str, file: str = "tool_log.jsonl") -> None:
+        with open(self.dir / file, "a") as f:
             f.write(json.dumps({"t": time.time(), "tool": tool, "args": args, "result": result}) + "\n")
 
+    # Agent tools
     def save_solution(self, solution: dict) -> str:
-        (self.dir / "solution.json").write_text(json.dumps(solution, indent=2))
+        state = self._load()
+        state["solution"] = solution
+        self._save(state)
         return "solution saved"
 
     def plant_clue(self, clue_id: str, location: str, title: str, content: str) -> str:
@@ -68,24 +77,46 @@ class LocalBackend:
             return f"error: location must be one of {LOCATIONS}"
         if not re.fullmatch(r"[a-z0-9_-]{1,40}", clue_id):
             return "error: clue_id must be lowercase letters, digits, _ or -"
-        body = f"{TAG}\n# {title}\n\n{content}\n"
-        (self.dir / location / f"{clue_id}.md").write_text(body)
-        return f"planted {clue_id} in {location}"
+        state = self._load()
+        state["clues"][clue_id] = {"location": location, "title": title, "content": content}
+        self._save(state)
+        return f"planted {clue_id} as {location}"
 
     def list_planted(self) -> list[str]:
-        return sorted(p.stem for loc in LOCATIONS for p in (self.dir / loc).glob("*.md"))
+        return sorted(self._load()["clues"])
 
     def post_announcement(self, text: str) -> str:
-        with open(self.dir / "slack" / "_announcements.log", "a") as f:
-            f.write(f"{TAG} {text}\n\n")
+        state = self._load()
+        state["announcement"] = text
+        self._save(state)
         return "posted"
 
-    # Read helpers used by players, the solver and evals (not agent tools).
+    # Read helpers for players, the solver and evals (not agent tools)
     def solution(self) -> dict:
-        return json.loads((self.dir / "solution.json").read_text())
+        sol = self._load()["solution"]
+        if sol is None:
+            raise FileNotFoundError("no solution saved")
+        return sol
+
+    def clues(self) -> dict[str, dict]:
+        return self._load()["clues"]
 
     def clue_texts(self) -> dict[str, str]:
-        return {p.stem: p.read_text() for loc in LOCATIONS for p in sorted((self.dir / loc).glob("*.md"))}
+        return {cid: f"{c['title']}\n\n{c['content']}" for cid, c in sorted(self.clues().items())}
+
+    def public_view(self) -> dict:
+        """What players see: never the culprit, motive, method or clue metadata."""
+        state = self._load()
+        sol = state["solution"] or {"suspects": []}
+        return {
+            "game_id": self.game_id,
+            "announcement": state["announcement"],
+            "suspects": [{k: s[k] for k in ("name", "role", "alibi")} for s in sol["suspects"]],
+            "clues": [{"id": cid, **c} for cid, c in sorted(state["clues"].items())],
+        }
+
+
+LocalBackend = Game  # old name
 
 
 # --------------------------------------------------------------------------
@@ -138,8 +169,9 @@ TOOLS = [
     {
         "name": "plant_clue",
         "description": (
-            "Plant one clue in the sandbox. Write it as an in-world artefact (a Slack "
-            "message, memo, log or spreadsheet excerpt), never as an explanation. "
+            "Plant one clue in the game. location=chat is a mock Slack post (title = channel, "
+            "content = messages as 'Name: text' lines); location=doc is a mock Drive file "
+            "(title = file name, content = memo, log or table). Write in-world, never explain. "
             "Do not state the culprit outright."
         ),
         "input_schema": {
@@ -193,8 +225,8 @@ House rules: suspects are fictional; never use real people. Only use the tools g
 
 
 def run_game_master(theme="office", difficulty="medium", n_clues=9, backend=None, max_turns=30):
-    """Build one game. Returns (backend, transcript, stats)."""
-    backend = backend or LocalBackend()
+    """Build one game. Returns (game, transcript, stats)."""
+    backend = backend or Game()
     api = client()
     system = GAME_MASTER_PROMPT.format(n_clues=n_clues, theme=theme, difficulty=difficulty)
     messages = [{"role": "user", "content": "Start a new Golden Stapler game."}]
@@ -223,7 +255,7 @@ def run_game_master(theme="office", difficulty="medium", n_clues=9, backend=None
     return backend, messages, stats
 
 
-def dispatch(backend: LocalBackend, name: str, args: dict) -> str:
+def dispatch(backend: Game, name: str, args: dict) -> str:
     if name == "save_solution":
         return backend.save_solution(args)
     if name == "plant_clue":

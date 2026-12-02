@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Golden Stapler</title>
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --ink:#1d1c1a; --muted:#6b6862; --line:#e4e1da;
+          --side:#3f0e40; --side-ink:#e9dcea; --gold:#c8961e; --good:#2e7d4f; --bad:#b3261e; --warn:#a86b00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:var(--ink); color:#fff; }
+  header h1 { font-size:17px; margin:0; } header .gold { color:var(--gold); }
+  header .found { margin-left:auto; font-size:13px; color:#cfcac0; }
+  .banner { padding:12px 20px; background:#fff7e0; border-bottom:1px solid #eedca8; }
+  main { display:grid; grid-template-columns: 220px 1fr 320px; height:calc(100vh - 100px); }
+  nav { background:var(--side); color:var(--side-ink); overflow:auto; padding:12px 0; }
+  nav h3 { font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.7; margin:14px 16px 6px; }
+  nav button { display:flex; width:100%; gap:6px; text-align:left; background:none; border:0; color:inherit;
+               padding:5px 16px; font:inherit; cursor:pointer; }
+  nav button:hover { background:#ffffff14; } nav button.active { background:#1164a3; color:#fff; }
+  nav button.unread { font-weight:700; color:#fff; }
+  nav .ico { width:16px; opacity:.8; }
+  section.view { overflow:auto; padding:20px 28px; background:var(--panel); }
+  .view h2 { margin:0 0 4px; font-size:18px; } .view .sub { color:var(--muted); margin-bottom:16px; }
+  .msg { display:flex; gap:10px; padding:6px 0; }
+  .avatar { width:34px; height:34px; border-radius:6px; flex:none; display:grid; place-items:center;
+            color:#fff; font-weight:700; font-size:13px; }
+  .msg b { margin-right:6px; } .msg .text { white-space:pre-wrap; }
+  .log { font:13px/1.5 ui-monospace, Menlo, monospace; background:#f3f2ee; padding:12px; border-radius:8px; white-space:pre-wrap; }
+  .doc { max-width:720px; margin:0 auto; border:1px solid var(--line); border-radius:8px; padding:36px 44px;
+         box-shadow:0 1px 3px #0000000f; white-space:pre-wrap; font:14px/1.6 Georgia, serif; }
+  .drive-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:12px; }
+  .file { border:1px solid var(--line); border-radius:8px; padding:14px; cursor:pointer; background:#fff; }
+  .file:hover { border-color:#1a73e8; } .file .ico { font-size:22px; }
+  aside { border-left:1px solid var(--line); overflow:auto; padding:16px; background:var(--bg); }
+  aside h3 { margin:16px 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  aside h3:first-child { margin-top:0; }
+  .suspect { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; }
+  .suspect .role { color:var(--muted); font-size:12px; } .suspect .alibi { font-size:12px; margin-top:2px; }
+  textarea, select { width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  textarea { min-height:90px; resize:vertical; }
+  .btn { margin-top:8px; padding:8px 12px; border:0; border-radius:6px; font:inherit; font-weight:600; cursor:pointer;
+         background:var(--ink); color:#fff; } .btn.gold { background:var(--gold); color:#1d1c1a; }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .ruling { margin-top:10px; padding:10px; border-radius:8px; background:#fff; border-left:4px solid var(--muted); }
+  .ruling.correct { border-color:var(--good); } .ruling.partial { border-color:var(--warn); } .ruling.wrong { border-color:var(--bad); }
+  .ruling .v { font-weight:700; text-transform:uppercase; font-size:12px; letter-spacing:.06em; }
+  .hint { margin-top:8px; padding:10px; background:#fff; border-radius:8px; border-left:4px solid var(--gold); }
+  .empty { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Operation <span class="gold">Golden Stapler</span></h1>
+  <span class="found" id="found"></span>
+</header>
+<div class="banner" id="banner">Loading case file…</div>
+<main>
+  <nav id="nav"></nav>
+  <section class="view" id="view"><p class="empty">Pick a channel or open Drive to start investigating.</p></section>
+  <aside>
+    <h3>Suspects</h3>
+    <div id="suspects"></div>
+    <h3>Stuck?</h3>
+    <button class="btn gold" id="hintBtn">Ask the Game Master for a hint</button>
+    <div id="hints"></div>
+    <h3>Make an accusation</h3>
+    <select id="who"></select>
+    <textarea id="why" placeholder="Motive, and the clues that prove it…"></textarea>
+    <button class="btn" id="accuseBtn">Accuse</button>
+    <div id="rulings"></div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colors = ['#e01e5a','#2eb67d','#36c5f0','#ecb22e','#4a154b','#1264a3','#e8912d'];
+const colorFor = name => colors[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
+let game, opened = new Set(), active = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+function renderNav() {
+  const chats = game.clues.filter(c => c.location === 'chat');
+  const btn = (id, ico, label) =>
+    `<button data-id="${id}" class="${active === id ? 'active' : ''} ${!opened.has(id) && id !== 'drive' ? 'unread' : ''}">
+       <span class="ico">${ico}</span>${esc(label)}</button>`;
+  $('nav').innerHTML = `<h3>Channels</h3>${chats.map(c => btn(c.id, '#', c.title.replace(/^#/, '').split(/[,:]/)[0])).join('')}
+    <h3>Apps</h3>${btn('drive', '▤', 'Drive')}`;
+  $('nav').querySelectorAll('button').forEach(b => b.onclick = () => open(b.dataset.id));
+  $('found').textContent = `${opened.size} / ${game.clues.length} clues examined`;
+}
+
+function renderChat(c) {
+  const lines = c.content.split('\n').filter(Boolean);
+  const isChat = lines.some(l => /^[A-Z][\w .'-]{1,30}:\s/.test(l));
+  const body = isChat ? lines.map(l => {
+      const m = l.match(/^([A-Z][\w .'-]{1,30}):\s(.*)$/);
+      if (!m) return `<div class="msg"><div class="text">${esc(l)}</div></div>`;
+      const initials = m[1].split(' ').map(w => w[0]).join('').slice(0, 2);
+      return `<div class="msg"><div class="avatar" style="background:${colorFor(m[1])}">${esc(initials)}</div>
+              <div><b>${esc(m[1])}</b><div class="text">${esc(m[2])}</div></div></div>`;
+    }).join('') : `<div class="msg"><div class="avatar" style="background:#616061">⚙</div>
+              <div><b>Bot</b><div class="log">${esc(c.content)}</div></div></div>`;
+  return `<h2># ${esc(c.title.replace(/^#/, ''))}</h2><div class="sub">Clue · chat</div>${body}`;
+}
+
+function renderDrive() {
+  const docs = game.clues.filter(c => c.location === 'doc');
+  return `<h2>Drive · Shared with you</h2><div class="sub">${docs.length} files</div>
+    <div class="drive-grid">${docs.map(d => `<div class="file" data-id="${d.id}"><div class="ico">📄</div>
+      <div>${esc(d.title)}</div>${opened.has(d.id) ? '<div class="sub">opened</div>' : ''}</div>`).join('')}</div>`;
+}
+
+function open(id) {
+  active = id;
+  const v = $('view');
+  if (id === 'drive') {
+    v.innerHTML = renderDrive();
+    v.querySelectorAll('.file').forEach(f => f.onclick = () => open(f.dataset.id));
+  } else {
+    opened.add(id);
+    const c = game.clues.find(x => x.id === id);
+    v.innerHTML = c.location === 'chat' ? renderChat(c)
+      : `<p><a href="#" id="back">← Drive</a></p><div class="doc"><h2>${esc(c.title)}</h2>\n${esc(c.content)}</div>`;
+    const back = $('back'); if (back) back.onclick = e => { e.preventDefault(); open('drive'); };
+  }
+  renderNav();
+}
+
+$('hintBtn').onclick = async () => {
+  const b = $('hintBtn'); b.disabled = true;
+  try {
+    const {hint} = await api('/api/hint', {found: [...opened]});
+    $('hints').insertAdjacentHTML('afterbegin', `<div class="hint">${esc(hint)}</div>`);
+  } catch (e) { $('hints').insertAdjacentHTML('afterbegin', `<div class="hint">Error: ${esc(e.message)}</div>`); }
+  b.disabled = false;
+};
+
+$('accuseBtn').onclick = async () => {
+  if (!$('who').value) return alert('Choose a suspect first.');
+  const b = $('accuseBtn'); b.disabled = true;
+  const accusation = `I accuse ${$('who').value}. ${$('why').value}`;
+  try {
+    const r = await api('/api/accuse', {accusation});
+    $('rulings').insertAdjacentHTML('afterbegin',
+      `<div class="ruling ${esc(r.verdict)}"><div class="v">${esc(r.verdict)}</div>${esc(r.explanation || '')}
+       ${r.verdict === 'correct' ? '<div style="margin-top:6px">🏆 Case closed. The Golden Stapler is home.</div>' : ''}</div>`);
+  } catch (e) { $('rulings').insertAdjacentHTML('afterbegin', `<div class="ruling">Error: ${esc(e.message)}</div>`); }
+  b.disabled = false;
+};
+
+(async () => {
+  game = await api('/api/game');
+  $('banner').textContent = game.announcement || 'The Golden Stapler is missing.';
+  $('suspects').innerHTML = game.suspects.map(s => `<div class="suspect"><b>${esc(s.name)}</b>
+    <div class="role">${esc(s.role)}</div><div class="alibi">Claims: ${esc(s.alibi)}</div></div>`).join('');
+  $('who').innerHTML = '<option value="" disabled selected>Choose a suspect…</option>' +
+    game.suspects.map(s => `<option>${esc(s.name)}</option>`).join('');
+  renderNav();
+})();
+</script>
+</body>
+</html>

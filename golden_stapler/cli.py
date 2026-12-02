@@ -8,7 +8,7 @@ import argparse
 import json
 
 from evals.checks import consistency
-from golden_stapler.game import LocalBackend, give_hint, judge_accusation, run_game_master
+from golden_stapler.game import Game, give_hint, judge_accusation, run_game_master
 
 
 def main():
@@ -30,7 +30,7 @@ def main():
         print(f"Game {backend.game_id} ready in {backend.dir}  {stats}")
         print("Consistency:", json.dumps(consistency(backend), indent=2))
         return
-    backend = LocalBackend(args.game_id)
+    backend = Game(args.game_id)
     if args.cmd == "hint":
         print(give_hint(backend.solution(), [c for c in args.found.split(",") if c]))
     else:

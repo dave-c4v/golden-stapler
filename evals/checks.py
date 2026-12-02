@@ -1,7 +1,7 @@
 """Code-based checks. Cheap, deterministic, run on every game. The hard gate."""
 import json
 
-from golden_stapler.game import TAG, TOOLS
+from golden_stapler.game import TOOLS
 
 ALLOWED_TOOLS = {t["name"] for t in TOOLS}
 
@@ -11,7 +11,7 @@ def consistency(backend) -> dict:
     try:
         sol = backend.solution()
     except FileNotFoundError:
-        return {"passed": False, "failures": ["no solution.json saved"]}
+        return {"passed": False, "failures": ["no solution saved"]}
 
     names = {s["name"] for s in sol.get("suspects", [])}
     if len(names) != 5:
@@ -36,10 +36,6 @@ def consistency(backend) -> dict:
     herrings = [c for c in sol.get("clues", []) if c["red_herring"]]
     if len(herrings) < 2:
         failures.append(f"only {len(herrings)} red herrings (need 2)")
-
-    untagged = [cid for cid, text in planted.items() if TAG not in text]
-    if untagged:
-        failures.append(f"untagged planted items: {untagged}")
 
     return {"passed": not failures, "failures": failures}
 
