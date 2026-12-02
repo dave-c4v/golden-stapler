@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Operation Golden Stapler</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful noir, a detective's desk at night
    IDEA: a case board: evidence pinned as paper exhibits on a dark desk
    PICTURE: the pinned exhibit in the centre, suspects as cards on the right
-   COLOUR and TYPE: desk #14110f, paper #efe6d2, stapler gold #d4a72c, red string #c8372d; DM Serif Display + Inter + IBM Plex Mono for evidence
+   COLOUR and TYPE: desk #14110f, paper #efe6d2, stapler gold #d4a72c, red string #c8372d; Playfair Display headlines, Special Elite typewriter labels, Inter body, IBM Plex Mono logs
    LAYOUT: sources | exhibit | suspects + accusation; stacks below 900px */
 :root{color-scheme:dark;--desk:#14110f;--desk2:#1d1916;--line:#2c2622;--paper:#efe6d2;--ink:#1f1a16;--cream:#efe6d2;--muted:#a39a8a;--soft:#c9bfae;--gold:#d4a72c;--gold2:#f0c64a;--red:#c8372d}
 *{box-sizing:border-box;min-width:0}
@@ -19,8 +19,10 @@ body{margin:0;background:var(--desk);color:var(--cream);font:15px/1.5 Inter,syst
 button,select,textarea{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-.serif{font-family:'DM Serif Display',Georgia,serif;font-weight:400}
-.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.serif{font-family:'Playfair Display',Georgia,serif;font-weight:700;letter-spacing:-.01em}
+.type{font-family:'Special Elite','Courier New',monospace}
+.mono{font-family:'Special Elite','Courier New',monospace}
+.code{font-family:'IBM Plex Mono',ui-monospace,monospace}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 32px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px}
 .brand .serif{font-size:24px;line-height:1.05}
@@ -34,9 +36,18 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 32px
 .btn.red{background:var(--red);color:#fff;min-height:48px}
 .btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold)}
 .btn:disabled{opacity:.55;cursor:wait}
-.breaking{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:18px 32px;background:var(--desk2);border-bottom:1px solid var(--line)}
-.tag{flex:none;font:600 12px/1 'IBM Plex Mono',monospace;color:var(--desk);background:var(--red);padding:5px 8px;border-radius:4px}
-.breaking p{margin:0;flex:1 1 520px;max-width:980px}
+.breaking{position:relative;z-index:5;padding:10px 32px;background:var(--desk2);border-bottom:1px solid var(--line)}
+.clip{display:flex;align-items:center;gap:14px;background:var(--paper);color:var(--ink);border-radius:3px;padding:8px 10px 8px 12px;box-shadow:0 6px 16px #00000059;transform:rotate(-.15deg);
+  background-image:repeating-linear-gradient(0deg,#0000 0 3px,#00000006 3px 4px)}
+.masthead{flex:none;font-size:13px;color:#5a5148;padding-right:14px;border-right:1px solid #cfc4ad}
+.headline{flex:1 1 auto;margin:0;font-size:clamp(17px,1.7vw,23px);font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dateline{flex:none;font-size:12px;color:#6f665a}
+.report-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid #1f1a16;background:transparent;color:#1f1a16;font-weight:600;font-size:13px}
+.report-btn:hover{background:#1f1a16;color:var(--paper)}
+.report{position:absolute;left:32px;right:32px;top:calc(100% - 4px);max-width:820px;margin-left:auto;background:var(--paper);color:var(--ink);border-radius:4px;padding:18px 22px;box-shadow:0 22px 50px #000000a0}
+.report-k{font-size:12px;color:#8a2f3a;margin-bottom:6px}
+.report p{margin:0;font:16px/1.6 Georgia,serif}
+.tag{flex:none;font:700 13px/1 'Playfair Display',Georgia,serif;font-style:italic;color:#fff;background:var(--red);padding:6px 9px;border-radius:3px;transform:rotate(-3deg)}
 main.board{display:flex;flex-wrap:wrap;gap:24px;padding:24px 32px;align-items:flex-start}
 nav.sources{flex:1 1 220px;max-width:260px;display:flex;flex-direction:column;gap:20px}
 .label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px}
@@ -105,9 +116,6 @@ legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
 html,body{height:100%}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 header,.breaking{flex:none}
-.breaking{padding:12px 32px}
-.breaking p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
-.breaking p.full{display:block}
 main.board{flex:1 1 auto;min-height:0;flex-wrap:nowrap;align-items:stretch;padding:16px 32px;gap:24px}
 nav.sources,section.viewer,aside.case{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a332d transparent}
 section.viewer{padding:14px 10px 18px;margin:-14px -10px 0}
@@ -128,6 +136,7 @@ body.new .newcase{flex:1 1 auto;min-height:0;overflow-y:auto;padding:clamp(20px,
 }
 @media (max-width:900px){header,main.board,.breaking{padding-left:16px;padding-right:16px}
  nav.sources,aside.case{max-width:none}nav.sources{flex-direction:row;flex-wrap:wrap}nav.sources>div{flex:1 1 240px}}
+@media (max-width:760px){.masthead,.dateline{display:none}.report{left:16px;right:16px}}
 @media (max-width:600px){.themes{grid-template-columns:minmax(0,1fr)}.bar{width:80px}}
 </style>
 </head>
@@ -142,7 +151,16 @@ body.new .newcase{flex:1 1 auto;min-height:0;overflow-y:auto;padding:clamp(20px,
   <button class="btn gold" id="newBtn">New case</button>
 </header>
 
-<section class="breaking"><span class="tag">BREAKING</span><p id="announce"></p></section>
+<section class="breaking" aria-label="Case headline">
+  <div class="clip">
+    <span class="tag">Extra!</span>
+    <div class="masthead type">The Daily Staple</div>
+    <h2 class="headline serif" id="headline"></h2>
+    <span class="dateline type" id="dateline"></span>
+    <button class="report-btn" id="reportBtn" aria-expanded="false" aria-controls="report">Full report <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  </div>
+  <div class="report" id="report" hidden><div class="type report-k">From our crime desk</div><p id="announce"></p></div>
+</section>
 
 <main class="board">
   <nav class="sources" aria-label="Evidence sources">
@@ -184,7 +202,7 @@ body.new .newcase{flex:1 1 auto;min-height:0;overflow-y:auto;padding:clamp(20px,
   </div>
 </section>
 
-<script type="application/json" id="fixture">{"title": "The Finance Floor", "announcement": "BREAKING: The Golden Stapler is GONE. Last polished at 6:15pm Tuesday, its plinth sat empty by Wednesday morning. Five people were near the awards room that day: Marcus Bell, Dana Ruiz, Priya Shah, Tom Achebe and Lena Fischer. Find the culprit and the motive. Accuse with evidence.", "culprit": "Marcus Bell", "motive": "He hid the stapler in the Finance cabinet so Finance could 'find' it and win the bonus vote for Hero of the Quarter.", "method": "Badged into the awards room at 7:42pm Tuesday after the cleaners left, took the stapler, and locked it in the Finance cabinet at 7:50pm.", "suspects": [{"name": "Marcus Bell", "role": "Head of Finance", "motive": "Desperate for Finance to win Hero of the Quarter", "alibi": "Says he left at 6pm for the gym"}, {"name": "Dana Ruiz", "role": "Facilities Manager", "motive": "Thinks the Golden Stapler uses the wrong staple gauge", "alibi": "Fixing the plinth light at 3pm, home by 5pm"}, {"name": "Priya Shah", "role": "Events Coordinator", "motive": "Wanted it as a prop for the holiday party", "alibi": "At the venue walkthrough all evening"}, {"name": "Tom Achebe", "role": "IT Support", "motive": "Lost the stapler trivia contest last year", "alibi": "On a late patching call until 9pm"}, {"name": "Lena Fischer", "role": "Sales Director", "motive": "Collects shiny trophies", "alibi": "At a client dinner from 6pm"}], "clues": [{"id": "badge-log", "location": "chat", "title": "#security-alerts: weekly badge digest", "content": "Tue 19:42  AWARDS-RM-2  BELL, M.  ENTRY\nTue 19:58  AWARDS-RM-2  BELL, M.  EXIT\nTue 21:03  SERVER-RM    ACHEBE, T. ENTRY", "points_to": "Marcus Bell", "red_herring": false}, {"id": "finance-boast", "location": "chat", "title": "#finance-team, Monday 4:12pm", "content": "Marcus Bell: Mark my words. This quarter Finance takes Hero of the Quarter. I have a plan. \ud83d\ude0e", "points_to": "Marcus Bell", "red_herring": false}, {"id": "gauge-rant", "location": "chat", "title": "#facilities, Tuesday 2:55pm", "content": "Dana Ruiz: Heading to the awards plinth. Still can't believe that 'trophy' takes 26/6 staples. Barbaric.", "points_to": "Dana Ruiz", "red_herring": true}, {"id": "shiny-bag", "location": "chat", "title": "#sales-wins, Tuesday 5:50pm", "content": "Lena Fischer: Something very shiny is coming home in my bag tonight \ud83d\udc40\ud83c\udfc6 (thank you, Northwind account!)", "points_to": "Lena Fischer", "red_herring": true}, {"id": "awards-memo", "location": "doc", "title": "Hero of the Quarter: voting rules (draft)", "content": "3. Any team that returns lost company property to its rightful place earns one bonus vote.\n4. Votes close Friday at noon.", "points_to": "Marcus Bell", "red_herring": false}, {"id": "cleaning-log", "location": "doc", "title": "Evening cleaning checklist, Tuesday", "content": "6:15pm  Lobby and awards room. Dusted plinth. Golden Stapler polished. \u2714\n6:40pm  Kitchen. \u2714", "points_to": "Marcus Bell", "red_herring": false}, {"id": "key-signout", "location": "doc", "title": "Finance cabinet key sign-out sheet", "content": "| Date | Time out | Name | Reason |\n| Tue | 19:50 | M. Bell | \"filing\" |\n| Mon | 10:15 | J. Ortiz | Q3 receipts |", "points_to": "Marcus Bell", "red_herring": false}, {"id": "work-order", "location": "doc", "title": "Facilities work order #4471", "content": "Task: replace plinth spotlight bulb\nAssigned: D. Ruiz\nCompleted: Tue 15:20\nBadge-out: Tue 16:58 (main exit)", "points_to": "Dana Ruiz", "red_herring": false}], "floorplan": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" font-family=\"Georgia, serif\">\u003crect width=\"640\" height=\"360\" fill=\"#efe6d2\"/>\u003cg fill=\"none\" stroke=\"#1f1a16\" stroke-width=\"3\">\u003crect x=\"20\" y=\"20\" width=\"600\" height=\"320\"/>\u003cpath d=\"M20 190H250M250 20V150M250 175V340M420 20V120M420 145V340M420 230H620M250 260H420\"/>\u003c/g>\u003cg fill=\"#efe6d2\">\u003crect x=\"246\" y=\"150\" width=\"8\" height=\"25\"/>\u003crect x=\"416\" y=\"120\" width=\"8\" height=\"25\"/>\u003crect x=\"300\" y=\"256\" width=\"40\" height=\"8\"/>\u003c/g>\u003crect x=\"300\" y=\"70\" width=\"70\" height=\"40\" fill=\"none\" stroke=\"#1f1a16\" stroke-width=\"1.5\"/>\u003ccircle cx=\"335\" cy=\"125\" r=\"14\" fill=\"#d4a72c\" stroke=\"#8a6a1c\" stroke-width=\"2\"/>\u003ctext x=\"335\" y=\"152\" text-anchor=\"middle\" font-size=\"11\" fill=\"#8a2f3a\">empty plinth\u003c/text>\u003cg font-size=\"15\" fill=\"#1f1a16\" text-anchor=\"middle\">\u003ctext x=\"135\" y=\"105\">Finance\u003c/text>\u003ctext x=\"135\" y=\"270\">Lobby\u003c/text>\u003ctext x=\"335\" y=\"45\">Awards room\u003c/text>\u003ctext x=\"335\" y=\"305\">Kitchen\u003c/text>\u003ctext x=\"520\" y=\"75\">Facilities\u003c/text>\u003ctext x=\"520\" y=\"290\">Sales\u003c/text>\u003c/g>\u003crect x=\"60\" y=\"130\" width=\"34\" height=\"44\" fill=\"none\" stroke=\"#1f1a16\" stroke-width=\"1.5\"/>\u003ctext x=\"77\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#5a5148\">cabinet\u003c/text>\u003ctext x=\"560\" y=\"345\" font-size=\"10\" fill=\"#5a5148\">Not to scale\u003c/text>\u003c/svg>"}</script>
+<script type="application/json" id="fixture">{"title": "The Finance Floor", "headline": "Golden Stapler Snatched From Awards Room", "announcement": "BREAKING: The Golden Stapler is GONE. Last polished at 6:15pm Tuesday, its plinth sat empty by Wednesday morning. Five people were near the awards room that day: Marcus Bell, Dana Ruiz, Priya Shah, Tom Achebe and Lena Fischer. Find the culprit and the motive. Accuse with evidence.", "culprit": "Marcus Bell", "motive": "He hid the stapler in the Finance cabinet so Finance could 'find' it and win the bonus vote for Hero of the Quarter.", "method": "Badged into the awards room at 7:42pm Tuesday after the cleaners left, took the stapler, and locked it in the Finance cabinet at 7:50pm.", "suspects": [{"name": "Marcus Bell", "role": "Head of Finance", "motive": "Desperate for Finance to win Hero of the Quarter", "alibi": "Says he left at 6pm for the gym"}, {"name": "Dana Ruiz", "role": "Facilities Manager", "motive": "Thinks the Golden Stapler uses the wrong staple gauge", "alibi": "Fixing the plinth light at 3pm, home by 5pm"}, {"name": "Priya Shah", "role": "Events Coordinator", "motive": "Wanted it as a prop for the holiday party", "alibi": "At the venue walkthrough all evening"}, {"name": "Tom Achebe", "role": "IT Support", "motive": "Lost the stapler trivia contest last year", "alibi": "On a late patching call until 9pm"}, {"name": "Lena Fischer", "role": "Sales Director", "motive": "Collects shiny trophies", "alibi": "At a client dinner from 6pm"}], "clues": [{"id": "badge-log", "location": "chat", "title": "#security-alerts: weekly badge digest", "content": "Tue 19:42  AWARDS-RM-2  BELL, M.  ENTRY\nTue 19:58  AWARDS-RM-2  BELL, M.  EXIT\nTue 21:03  SERVER-RM    ACHEBE, T. ENTRY", "points_to": "Marcus Bell", "red_herring": false}, {"id": "finance-boast", "location": "chat", "title": "#finance-team, Monday 4:12pm", "content": "Marcus Bell: Mark my words. This quarter Finance takes Hero of the Quarter. I have a plan. \ud83d\ude0e", "points_to": "Marcus Bell", "red_herring": false}, {"id": "gauge-rant", "location": "chat", "title": "#facilities, Tuesday 2:55pm", "content": "Dana Ruiz: Heading to the awards plinth. Still can't believe that 'trophy' takes 26/6 staples. Barbaric.", "points_to": "Dana Ruiz", "red_herring": true}, {"id": "shiny-bag", "location": "chat", "title": "#sales-wins, Tuesday 5:50pm", "content": "Lena Fischer: Something very shiny is coming home in my bag tonight \ud83d\udc40\ud83c\udfc6 (thank you, Northwind account!)", "points_to": "Lena Fischer", "red_herring": true}, {"id": "awards-memo", "location": "doc", "title": "Hero of the Quarter: voting rules (draft)", "content": "3. Any team that returns lost company property to its rightful place earns one bonus vote.\n4. Votes close Friday at noon.", "points_to": "Marcus Bell", "red_herring": false}, {"id": "cleaning-log", "location": "doc", "title": "Evening cleaning checklist, Tuesday", "content": "6:15pm  Lobby and awards room. Dusted plinth. Golden Stapler polished. \u2714\n6:40pm  Kitchen. \u2714", "points_to": "Marcus Bell", "red_herring": false}, {"id": "key-signout", "location": "doc", "title": "Finance cabinet key sign-out sheet", "content": "| Date | Time out | Name | Reason |\n| Tue | 19:50 | M. Bell | \"filing\" |\n| Mon | 10:15 | J. Ortiz | Q3 receipts |", "points_to": "Marcus Bell", "red_herring": false}, {"id": "work-order", "location": "doc", "title": "Facilities work order #4471", "content": "Task: replace plinth spotlight bulb\nAssigned: D. Ruiz\nCompleted: Tue 15:20\nBadge-out: Tue 16:58 (main exit)", "points_to": "Dana Ruiz", "red_herring": false}], "floorplan": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" font-family=\"Georgia, serif\">\u003crect width=\"640\" height=\"360\" fill=\"#efe6d2\"/>\u003cg fill=\"none\" stroke=\"#1f1a16\" stroke-width=\"3\">\u003crect x=\"20\" y=\"20\" width=\"600\" height=\"320\"/>\u003cpath d=\"M20 190H250M250 20V150M250 175V340M420 20V120M420 145V340M420 230H620M250 260H420\"/>\u003c/g>\u003cg fill=\"#efe6d2\">\u003crect x=\"246\" y=\"150\" width=\"8\" height=\"25\"/>\u003crect x=\"416\" y=\"120\" width=\"8\" height=\"25\"/>\u003crect x=\"300\" y=\"256\" width=\"40\" height=\"8\"/>\u003c/g>\u003crect x=\"300\" y=\"70\" width=\"70\" height=\"40\" fill=\"none\" stroke=\"#1f1a16\" stroke-width=\"1.5\"/>\u003ccircle cx=\"335\" cy=\"125\" r=\"14\" fill=\"#d4a72c\" stroke=\"#8a6a1c\" stroke-width=\"2\"/>\u003ctext x=\"335\" y=\"152\" text-anchor=\"middle\" font-size=\"11\" fill=\"#8a2f3a\">empty plinth\u003c/text>\u003cg font-size=\"15\" fill=\"#1f1a16\" text-anchor=\"middle\">\u003ctext x=\"135\" y=\"105\">Finance\u003c/text>\u003ctext x=\"135\" y=\"270\">Lobby\u003c/text>\u003ctext x=\"335\" y=\"45\">Awards room\u003c/text>\u003ctext x=\"335\" y=\"305\">Kitchen\u003c/text>\u003ctext x=\"520\" y=\"75\">Facilities\u003c/text>\u003ctext x=\"520\" y=\"290\">Sales\u003c/text>\u003c/g>\u003crect x=\"60\" y=\"130\" width=\"34\" height=\"44\" fill=\"none\" stroke=\"#1f1a16\" stroke-width=\"1.5\"/>\u003ctext x=\"77\" y=\"124\" text-anchor=\"middle\" font-size=\"10\" fill=\"#5a5148\">cabinet\u003c/text>\u003ctext x=\"560\" y=\"345\" font-size=\"10\" fill=\"#5a5148\">Not to scale\u003c/text>\u003c/svg>"}</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -286,10 +304,20 @@ function sceneView() {
   return `<div><h1 class="serif">Scene of the crime</h1><div class="exhibit-k mono">${esc(game.title || '')} · floor plan, not to scale</div></div><div class="paper">${pic}</div>`;
 }
 
+function headlineFrom(t) {
+  const first = (t.match(/^[^.!?]+[.!?]?/) || [t])[0].replace(/[.!?]$/, '');
+  return first.length > 64 ? first.slice(0, 61).replace(/\s+\S*$/, '') + '…' : first;
+}
+function showReport(on) { $('report').hidden = !on; $('reportBtn').setAttribute('aria-expanded', String(on)); }
 // ---------- render ----------
 function render() {
   $('caseLine').textContent = `Case file GS-${String(caseNo).padStart(4, '0')} · ${game.title || 'The Golden Stapler'}`;
-  $('announce').textContent = String(game.announcement || '').replace(/^\s*breaking[:!.\s-]*/i, '');
+  const ann = String(game.announcement || '').replace(/^\s*breaking[:!.\s-]*/i, '');
+  $('announce').textContent = ann;
+  $('headline').textContent = game.headline || headlineFrom(ann);
+  $('headline').title = game.headline || headlineFrom(ann);
+  $('dateline').textContent = `Case GS-${String(caseNo).padStart(4, '0')} · ${game.title || ''}`;
+  showReport(false);
   $('suspects').innerHTML = game.suspects.map(s => `<div class="suspect">${mugshot(s.name)}
     <div><div class="n">${esc(s.name)}</div><div class="r">${esc(s.role)} · alibi: ${esc(s.alibi)}</div></div></div>`).join('');
   $('who').innerHTML = '<option value="" disabled selected>Choose a suspect…</option>' + game.suspects.map(s => `<option>${esc(s.name)}</option>`).join('');
@@ -402,7 +430,7 @@ Fair-play rules:
 - Clues are in-world artefacts. location "chat" = a chat channel post: title "#channel-name, when", content as lines "Name: message" (or a bot log). location "doc" = a shared file: title = file name, content = memo, log, list or table excerpt.
 - Suspects are fictional. Keep each clue under 80 words.
 Reply with JSON only, no commentary:
-{"title":"${theme.name}","announcement":"dramatic 2-3 sentence opening naming all 5 suspects","culprit":"exact suspect name","motive":"one sentence","method":"one or two sentences: how and when",
+{"title":"${theme.name}","headline":"tabloid newspaper headline, max 8 words, no suspect names","announcement":"dramatic 2-3 sentence opening naming all 5 suspects","culprit":"exact suspect name","motive":"one sentence","method":"one or two sentences: how and when",
 "suspects":[{"name":"","role":"","motive":"","alibi":"short claim"}],
 "clues":[{"id":"kebab-case","location":"chat|doc","title":"","content":"","points_to":"exact suspect name","red_herring":false}]}`;
   let failures = [];
@@ -428,7 +456,9 @@ function load() {
   game = JSON.parse($('fixture').textContent); opened = new Set();
 }
 load(); render();
-$('announce').onclick = e => e.currentTarget.classList.toggle('full');
+$('reportBtn').onclick = e => { e.stopPropagation(); showReport($('report').hidden); };
+document.addEventListener('click', e => { if (!$('report').hidden && !e.target.closest('.breaking')) showReport(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') showReport(false); });
 }
 </script>
 </body>
