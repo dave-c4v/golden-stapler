@@ -5,6 +5,8 @@ inside the game, gives hints, judges accusations and proves it works with an
 eval loop. Clues show up in a web UI that mocks Slack channels and Drive files;
 nothing touches real Slack or Drive. Built for a short hackathon to show off agent best practices.
 
+Architecture, diagrams and design decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Quick start (5 minutes)
 
 ```bash
