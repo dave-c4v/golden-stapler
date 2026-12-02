@@ -161,7 +161,7 @@ body.new .newcase{flex:1 1 auto;min-height:0;overflow-y:auto;padding:clamp(20px,
       <label class="serif" for="who">Make your accusation</label>
       <select id="who"></select>
       <textarea id="why" aria-label="Motive and evidence" placeholder="Motive, and the exhibits that prove it"></textarea>
-      <button class="btn red" id="accuseBtn" type="submit">Accuse</button>
+      <button class="btn red" id="accuseBtn" type="button">Accuse</button>
     </form>
   </aside>
 </main>
@@ -353,8 +353,9 @@ Never name, describe, or all but identify the culprit, their role or initials.`,
   } catch (e) { $('hintText').textContent = `Hint unavailable: ${e.message}`; }
   b.disabled = false;
 }
-$('accuseForm').onsubmit = async e => {
-  e.preventDefault();
+// Sandboxed artifact frames block form submission (no submit event fires), so use a click handler.
+$('accuseForm').addEventListener('submit', e => e.preventDefault());
+$('accuseBtn').onclick = async () => {
   const out = $('rulings');
   if (!$('who').value) { out.insertAdjacentHTML('afterbegin', '<div class="ruling">Choose a suspect first.</div>'); return; }
   const b = $('accuseBtn'); b.disabled = true; b.textContent = 'The Game Master deliberates…';
