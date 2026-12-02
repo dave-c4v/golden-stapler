@@ -38,7 +38,10 @@ The command-line versions are `cli hint` and `cli accuse`.
 golden_stapler/game.py   game state, tools, agent loop, hints, judging
 golden_stapler/cli.py    new / hint / accuse
 golden_stapler/server.py stdlib web server for the UI
-ui/index.html            mock Slack + Drive game UI (single file, no build)
+ui/index.html            mock Slack + Drive game UI served by server.py
+ui/play.html             noir case-board UI with New case; runs as a Claude artifact
+                         (uses the artifact `sample` capability to generate cases,
+                         give hints and judge accusations in the browser)
 evals/checks.py          code checks: consistency hard gate, guardrail log audit
 evals/run_evals.py       solver agent, LLM graders, scorecard, scores.csv
 fixtures/                a hand-written mystery + 8 labelled accusations

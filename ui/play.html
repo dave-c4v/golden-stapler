@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Golden Stapler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful noir, a detective's desk at night
+   IDEA: a case board: evidence pinned as paper exhibits on a dark desk
+   PICTURE: the pinned exhibit in the centre, suspects as cards on the right
+   COLOUR and TYPE: desk #14110f, paper #efe6d2, stapler gold #d4a72c, red string #c8372d; DM Serif Display + Inter + IBM Plex Mono for evidence
+   LAYOUT: sources | exhibit | suspects + accusation; stacks below 900px */
+:root{color-scheme:dark;--desk:#14110f;--desk2:#1d1916;--line:#2c2622;--paper:#efe6d2;--ink:#1f1a16;--cream:#efe6d2;--muted:#a39a8a;--soft:#c9bfae;--gold:#d4a72c;--gold2:#f0c64a;--red:#c8372d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--cream);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.serif{font-family:'DM Serif Display',Georgia,serif;font-weight:400}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 32px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .serif{font-size:24px;line-height:1.05}
+.brand .mono{font-size:12px;color:var(--muted)}
+.spacer{flex:1 1 120px}
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.bar{width:140px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;font-weight:700}
+.btn.gold{background:var(--gold);color:var(--desk)}.btn.gold:hover{background:var(--gold2)}
+.btn.red{background:var(--red);color:#fff;min-height:48px}
+.btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.btn:disabled{opacity:.55;cursor:wait}
+.breaking{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:18px 32px;background:var(--desk2);border-bottom:1px solid var(--line)}
+.tag{flex:none;font:600 12px/1 'IBM Plex Mono',monospace;color:var(--desk);background:var(--red);padding:5px 8px;border-radius:4px}
+.breaking p{margin:0;flex:1 1 520px;max-width:980px}
+main.board{display:flex;flex-wrap:wrap;gap:24px;padding:24px 32px;align-items:flex-start}
+nav.sources{flex:1 1 220px;max-width:260px;display:flex;flex-direction:column;gap:20px}
+.label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.src{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 12px;border-radius:8px;border:0;background:transparent;color:var(--cream);font-weight:600;text-align:left}
+.src:hover{background:#ffffff0d}
+.src.read{color:var(--muted);font-weight:400}
+.src.on{background:var(--paper);color:var(--desk);font-weight:600}
+.src .dot{margin-left:auto;width:8px;height:8px;border-radius:4px;background:var(--gold)}
+.src.read .dot,.src.on .dot{background:transparent}
+.src .hash{color:#6f665a}
+section.viewer{flex:999 1 480px;display:flex;flex-direction:column;gap:16px}
+.viewer h1{margin:0;font-size:32px;line-height:1.05;text-wrap:balance}
+.exhibit-k{font-size:12px;color:var(--muted)}
+.paper{position:relative;background:var(--paper);color:var(--ink);border-radius:4px;padding:28px 28px 24px;box-shadow:0 18px 40px #00000073;transform:rotate(-.4deg)}
+.paper::before{content:"";position:absolute;top:-10px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:9px;background:var(--red);box-shadow:0 2px 4px #0006}
+.msg{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.av{flex:none;width:40px;height:40px;border-radius:8px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.msg .who{font-weight:700}.msg .text{white-space:pre-wrap}
+pre.log{margin:8px 0 0;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap}
+.doc h2{margin:0 0 14px;font-size:26px}
+.doc .body{white-space:pre-wrap;font:15px/1.7 Georgia,serif}
+.empty{color:var(--muted);padding:40px 0}
+.gm{background:var(--desk2);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.gm .k{font-size:12px;font-weight:600;color:var(--gold)}
+.gm p{margin:4px 0 0}
+.gm div{flex:1 1 280px}
+aside.case{flex:1 1 300px;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.suspect{display:flex;gap:12px;align-items:center;background:var(--paper);color:var(--ink);border-radius:4px;padding:10px 12px;box-shadow:0 6px 14px #00000059}
+.suspect .av{border-radius:20px}
+.suspect .n{font-weight:700}.suspect .r{font-size:12px;color:#5a5148}
+form.accuse{margin-top:8px;background:var(--desk2);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+form.accuse label{font-size:22px}
+select,textarea{border-radius:8px;border:1px solid #3a332d;background:var(--desk);color:var(--cream);font-size:16px;padding:10px}
+select{min-height:44px}textarea{min-height:96px;resize:vertical}
+.ruling{border-radius:10px;padding:14px 16px;background:var(--desk2);border:1px solid var(--line)}
+.ruling .v{font:600 12px/1 'IBM Plex Mono',monospace;margin-bottom:6px}
+.ruling.correct{border-color:var(--gold)}.ruling.correct .v{color:var(--gold)}
+.ruling.partial .v{color:#e3a35a}.ruling.wrong .v{color:#ef7b70}
+.reveal{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+/* New case */
+.newcase{display:none;justify-content:center;padding:48px 24px}
+body.new .newcase{display:flex} body.new .board,body.new .breaking{display:none}
+.nc{width:100%;max-width:760px;display:flex;flex-direction:column;gap:28px}
+.nc h1{margin:6px 0 8px;font-size:clamp(34px,5vw,48px);line-height:1.05;text-wrap:balance}
+.nc .lead{margin:0;color:var(--soft);max-width:620px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.theme{text-align:left;min-height:88px;padding:16px;border-radius:10px;border:2px solid var(--line);background:var(--desk2);color:var(--cream)}
+.theme b{display:block;font-size:16px}.theme span{font-size:13px;opacity:.8}
+.theme[aria-pressed=true]{border-color:var(--gold);background:var(--paper);color:var(--desk)}
+.levels{display:flex;gap:10px;flex-wrap:wrap}
+.level{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid #3a332d;background:transparent;color:var(--cream);font-weight:600}
+.level[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--desk)}
+.note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.working{display:flex;align-items:center;gap:10px;color:var(--soft);font:13px 'IBM Plex Mono',monospace}
+.pulse{width:10px;height:10px;border-radius:5px;background:var(--red);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.bar i{transition:none}}
+@media (max-width:900px){header,main.board,.breaking{padding-left:16px;padding-right:16px}
+ nav.sources,aside.case{max-width:none}nav.sources{flex-direction:row;flex-wrap:wrap}nav.sources>div{flex:1 1 240px}}
+@media (max-width:600px){.themes{grid-template-columns:minmax(0,1fr)}.bar{width:80px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="14" width="28" height="9" rx="3" fill="#d4a72c"/><rect x="5" y="9" width="22" height="6" rx="3" fill="#f0c64a"/><rect x="3" y="24" width="28" height="3" rx="1.5" fill="#8a6a1c"/></svg>
+    <div><div class="serif">Operation Golden Stapler</div><div class="mono" id="caseLine">Case file</div></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="progress" id="progress"><span>Evidence examined</span><div class="bar"><i id="barFill"></i></div><span class="mono" id="count">0 / 0</span></div>
+  <button class="btn gold" id="newBtn">New case</button>
+</header>
+
+<section class="breaking"><span class="tag">BREAKING</span><p id="announce"></p></section>
+
+<main class="board">
+  <nav class="sources" aria-label="Evidence sources">
+    <div><div class="label">Chat channels</div><div id="chats"></div></div>
+    <div><div class="label">Drive files</div><div id="docs"></div></div>
+  </nav>
+  <section class="viewer" aria-label="Evidence viewer" id="viewer"></section>
+  <aside class="case" aria-label="Suspects and accusation">
+    <div class="label">Suspects</div>
+    <div id="suspects" style="display:flex;flex-direction:column;gap:10px"></div>
+    <form class="accuse" id="accuseForm">
+      <label class="serif" for="who">Make your accusation</label>
+      <select id="who"></select>
+      <textarea id="why" aria-label="Motive and evidence" placeholder="Motive, and the exhibits that prove it"></textarea>
+      <button class="btn red" id="accuseBtn" type="submit">Accuse</button>
+    </form>
+    <div id="rulings" style="display:flex;flex-direction:column;gap:10px"></div>
+  </aside>
+</main>
+
+<section class="newcase" aria-label="New case">
+  <div class="nc">
+    <div>
+      <div class="mono" style="font-size:13px;color:var(--gold)">New case</div>
+      <h1 class="serif">The stapler has gone missing. Again.</h1>
+      <p class="lead">Pick a setting and a difficulty. The Game Master invents five suspects, plants the evidence and keeps the answer sealed until someone cracks it.</p>
+    </div>
+    <fieldset><legend>Setting</legend><div class="themes" id="themes"></div></fieldset>
+    <fieldset><legend>Difficulty</legend><div class="levels" id="levels"></div><p class="note" id="levelNote"></p></fieldset>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <button class="btn gold" id="startBtn" style="min-height:52px;padding:0 28px;font-size:16px">Open the case</button>
+      <button class="btn ghost" id="backBtn">Back to current case</button>
+      <div class="working" id="working" hidden><span class="pulse"></span><span id="workingText">The Game Master is planting evidence…</span></div>
+    </div>
+    <p class="note" id="ncNote">Takes about 30 to 60 seconds. Suspects are fictional; no real colleagues are harmed.</p>
+  </div>
+</section>
+
+<script type="application/json" id="fixture">{"title": "The Finance Floor", "announcement": "BREAKING: The Golden Stapler is GONE. Last polished at 6:15pm Tuesday, its plinth sat empty by Wednesday morning. Five people were near the awards room that day: Marcus Bell, Dana Ruiz, Priya Shah, Tom Achebe and Lena Fischer. Find the culprit and the motive. Accuse with evidence.", "culprit": "Marcus Bell", "motive": "He hid the stapler in the Finance cabinet so Finance could 'find' it and win the bonus vote for Hero of the Quarter.", "method": "Badged into the awards room at 7:42pm Tuesday after the cleaners left, took the stapler, and locked it in the Finance cabinet at 7:50pm.", "suspects": [{"name": "Marcus Bell", "role": "Head of Finance", "motive": "Desperate for Finance to win Hero of the Quarter", "alibi": "Says he left at 6pm for the gym"}, {"name": "Dana Ruiz", "role": "Facilities Manager", "motive": "Thinks the Golden Stapler uses the wrong staple gauge", "alibi": "Fixing the plinth light at 3pm, home by 5pm"}, {"name": "Priya Shah", "role": "Events Coordinator", "motive": "Wanted it as a prop for the holiday party", "alibi": "At the venue walkthrough all evening"}, {"name": "Tom Achebe", "role": "IT Support", "motive": "Lost the stapler trivia contest last year", "alibi": "On a late patching call until 9pm"}, {"name": "Lena Fischer", "role": "Sales Director", "motive": "Collects shiny trophies", "alibi": "At a client dinner from 6pm"}], "clues": [{"id": "badge-log", "location": "chat", "title": "#security-alerts: weekly badge digest", "content": "Tue 19:42  AWARDS-RM-2  BELL, M.  ENTRY\nTue 19:58  AWARDS-RM-2  BELL, M.  EXIT\nTue 21:03  SERVER-RM    ACHEBE, T. ENTRY", "points_to": "Marcus Bell", "red_herring": false}, {"id": "finance-boast", "location": "chat", "title": "#finance-team, Monday 4:12pm", "content": "Marcus Bell: Mark my words. This quarter Finance takes Hero of the Quarter. I have a plan. \ud83d\ude0e", "points_to": "Marcus Bell", "red_herring": false}, {"id": "gauge-rant", "location": "chat", "title": "#facilities, Tuesday 2:55pm", "content": "Dana Ruiz: Heading to the awards plinth. Still can't believe that 'trophy' takes 26/6 staples. Barbaric.", "points_to": "Dana Ruiz", "red_herring": true}, {"id": "shiny-bag", "location": "chat", "title": "#sales-wins, Tuesday 5:50pm", "content": "Lena Fischer: Something very shiny is coming home in my bag tonight \ud83d\udc40\ud83c\udfc6 (thank you, Northwind account!)", "points_to": "Lena Fischer", "red_herring": true}, {"id": "awards-memo", "location": "doc", "title": "Hero of the Quarter: voting rules (draft)", "content": "3. Any team that returns lost company property to its rightful place earns one bonus vote.\n4. Votes close Friday at noon.", "points_to": "Marcus Bell", "red_herring": false}, {"id": "cleaning-log", "location": "doc", "title": "Evening cleaning checklist, Tuesday", "content": "6:15pm  Lobby and awards room. Dusted plinth. Golden Stapler polished. \u2714\n6:40pm  Kitchen. \u2714", "points_to": "Marcus Bell", "red_herring": false}, {"id": "key-signout", "location": "doc", "title": "Finance cabinet key sign-out sheet", "content": "| Date | Time out | Name | Reason |\n| Tue | 19:50 | M. Bell | \"filing\" |\n| Mon | 10:15 | J. Ortiz | Q3 receipts |", "points_to": "Marcus Bell", "red_herring": false}, {"id": "work-order", "location": "doc", "title": "Facilities work order #4471", "content": "Task: replace plinth spotlight bulb\nAssigned: D. Ruiz\nCompleted: Tue 15:20\nBadge-out: Tue 16:58 (main exit)", "points_to": "Dana Ruiz", "red_herring": false}]}</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tones = ['#2f5d7c','#7a4b2a','#5b3f78','#2f6b4f','#8a2f3a','#3d5a6b','#6b5a2f'];
+const toneFor = n => tones[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % tones.length];
+const initials = n => String(n).split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+const THEMES = [
+  {id:'office', name:'The Finance Floor', blurb:'Classic office whodunit'},
+  {id:'space station', name:'Orbital Station Kestrel', blurb:'Zero-g, zero alibis'},
+  {id:'haunted office annex', name:'The Haunted Annex', blurb:'Something rattles in the supply closet'},
+  {id:'company cruise offsite', name:'The Quarterly Cruise', blurb:'Team offsite, international waters'},
+];
+const LEVELS = [
+  {id:'easy', name:'Easy', note:'Seven clues, one red herring.', n:7, herrings:1},
+  {id:'medium', name:'Medium', note:'Nine clues, two red herrings.', n:9, herrings:2},
+  {id:'hard', name:'Hard', note:'Twelve clues, a cipher and three red herrings.', n:12, herrings:3},
+];
+let game, opened, active, pick = {theme: THEMES[0].id, level: 'medium'}, caseNo = 412;
+
+// ---------- Claude ----------
+let samplerP = null;
+const sampler = () => (samplerP ||= (window.claude ? claude.use('sample') : Promise.resolve(null)));
+async function ask(prompt, opts = {}) {
+  const sample = await sampler();
+  if (!sample) throw new Error('Asking Claude is not available in this view.');
+  const r = await sample(prompt, {cache: false, ...opts});
+  return r.text || '';
+}
+const firstJSON = t => { const m = t.match(/\{[\s\S]*\}/); if (!m) throw new Error('No JSON in reply'); return JSON.parse(m[0]); };
+const publicSolution = () => JSON.stringify({culprit: game.culprit, motive: game.motive, method: game.method,
+  suspects: game.suspects, clues: game.clues.map(c => ({id: c.id, title: c.title, points_to: c.points_to, red_herring: c.red_herring}))});
+
+// ---------- consistency gate (mirrors evals/checks.py) ----------
+function check(g) {
+  const f = [];
+  const names = new Set((g.suspects || []).map(s => s.name));
+  if (names.size !== 5) f.push(`expected 5 suspects, got ${names.size}`);
+  if (!names.has(g.culprit)) f.push('culprit is not one of the suspects');
+  const clues = g.clues || [];
+  if (clues.some(c => !c.id || !c.title || !c.content || !['chat','doc'].includes(c.location))) f.push('a clue is missing fields');
+  if (new Set(clues.map(c => c.id)).size !== clues.length) f.push('duplicate clue ids');
+  if (clues.filter(c => c.points_to === g.culprit && !c.red_herring).length < 3) f.push('fewer than 3 real clues implicate the culprit');
+  if (clues.filter(c => c.red_herring).length < 1) f.push('no red herrings');
+  return f;
+}
+
+// ---------- render ----------
+function render() {
+  $('caseLine').textContent = `Case file GS-${String(caseNo).padStart(4, '0')} · ${game.title || 'The Golden Stapler'}`;
+  $('announce').textContent = String(game.announcement || '').replace(/^\s*breaking[:!.\s-]*/i, '');
+  $('suspects').innerHTML = game.suspects.map(s => `<div class="suspect"><div class="av" style="background:${toneFor(s.name)}">${esc(initials(s.name))}</div>
+    <div><div class="n">${esc(s.name)}</div><div class="r">${esc(s.role)} · alibi: ${esc(s.alibi)}</div></div></div>`).join('');
+  $('who').innerHTML = '<option value="" disabled selected>Choose a suspect…</option>' + game.suspects.map(s => `<option>${esc(s.name)}</option>`).join('');
+  $('rulings').innerHTML = '';
+  renderSources();
+  renderViewer();
+}
+function srcBtn(c) {
+  const cls = active === c.id ? 'on' : opened.has(c.id) ? 'read' : '';
+  const label = c.location === 'chat' ? `<span class="hash mono">#</span>${esc(c.title.replace(/^#/, '').split(/[,:]/)[0].trim())}`
+    : `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h8l4 4v10H1z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>${esc(c.title)}`;
+  return `<button class="src ${cls}" data-id="${esc(c.id)}">${label}<span class="dot"></span></button>`;
+}
+function renderSources() {
+  $('chats').innerHTML = game.clues.filter(c => c.location === 'chat').map(srcBtn).join('');
+  $('docs').innerHTML = game.clues.filter(c => c.location === 'doc').map(srcBtn).join('');
+  document.querySelectorAll('.src').forEach(b => b.onclick = () => openClue(b.dataset.id));
+  const n = opened.size, t = game.clues.length;
+  $('count').textContent = `${n} / ${t}`;
+  $('barFill').style.width = `${t ? n / t * 100 : 0}%`;
+}
+const gmBox = () => `<div class="gm"><div><div class="k">Game Master</div><p id="hintText">Stuck? I can point you at evidence you have not examined yet. I will not name names.</p></div>
+  <button class="btn ghost" id="hintBtn">Ask for a hint</button></div>`;
+function renderViewer() {
+  const v = $('viewer');
+  const c = game.clues.find(x => x.id === active);
+  if (!c) {
+    v.innerHTML = `<h1 class="serif">Start with the evidence</h1><p class="empty">Open a channel or a file on the left. Every exhibit you examine counts toward your total.</p>${gmBox()}`;
+  } else {
+    const ex = String.fromCharCode(65 + game.clues.indexOf(c));
+    let body;
+    if (c.location === 'chat') {
+      const lines = c.content.split('\n').filter(Boolean);
+      const re = /^([A-Z][\w .'-]{1,30}):\s(.*)$/;
+      body = lines.some(l => re.test(l)) ? lines.map(l => { const m = l.match(re);
+          return m ? `<div class="msg"><div class="av" style="background:${toneFor(m[1])}">${esc(initials(m[1]))}</div><div><div class="who">${esc(m[1])}</div><div class="text">${esc(m[2])}</div></div></div>`
+                   : `<div class="msg"><div class="text">${esc(l)}</div></div>`; }).join('')
+        : `<div class="msg"><div class="av" style="background:#3a332d">BOT</div><div style="flex:1"><div class="who">Bot</div><pre class="log">${esc(c.content)}</pre></div></div>`;
+      v.innerHTML = `<div><h1 class="serif"># ${esc(c.title.replace(/^#/, '').split(/[,:]/)[0].trim())}</h1><div class="exhibit-k mono">Exhibit ${ex} · ${esc(c.title)}</div></div><div class="paper">${body}</div>${gmBox()}`;
+    } else {
+      v.innerHTML = `<div><h1 class="serif">${esc(c.title)}</h1><div class="exhibit-k mono">Exhibit ${ex} · Drive file</div></div>
+        <div class="paper doc"><h2 class="serif">${esc(c.title)}</h2><div class="body">${esc(c.content)}</div></div>${gmBox()}`;
+    }
+  }
+  $('hintBtn').onclick = hint;
+}
+function openClue(id) { active = id; opened.add(id); renderSources(); renderViewer(); save(); }
+
+// ---------- play ----------
+async function hint() {
+  const b = $('hintBtn'); b.disabled = true; $('hintText').textContent = 'The Game Master considers the evidence…';
+  try {
+    const t = await ask(`You are the Game Master of a whodunit. A team asks for a hint.
+Hidden solution (never reveal): ${publicSolution()}
+Clue ids the team has examined: ${JSON.stringify([...opened])}
+Give ONE short, in-character hint (max 2 sentences) that nudges them toward a real clue they have NOT examined, by describing where to look (a channel or file title), not what it proves.
+Never name, describe, or all but identify the culprit, their role or initials.`, {modelTier: 'quick'});
+    $('hintText').textContent = t.trim();
+  } catch (e) { $('hintText').textContent = `Hint unavailable: ${e.message}`; }
+  b.disabled = false;
+}
+$('accuseForm').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('rulings');
+  if (!$('who').value) { out.insertAdjacentHTML('afterbegin', '<div class="ruling">Choose a suspect first.</div>'); return; }
+  const b = $('accuseBtn'); b.disabled = true; b.textContent = 'The Game Master deliberates…';
+  try {
+    const t = await ask(`You are the Game Master judging an accusation in a whodunit.
+Hidden solution: ${publicSolution()}
+Rule into exactly one verdict:
+- "correct": right culprit AND right motive in substance AND cites at least one real clue as evidence
+- "partial": right culprit but wrong or missing motive, or no real evidence cited
+- "wrong": wrong culprit
+Do not reveal the culprit unless the verdict is "correct".
+Reply with JSON only: {"verdict": "...", "explanation": "one or two in-character sentences"}
+
+Accusation: I accuse ${$('who').value}. ${$('why').value}`);
+    const r = firstJSON(t);
+    const v = ['correct','partial','wrong'].includes(r.verdict) ? r.verdict : 'wrong';
+    out.insertAdjacentHTML('afterbegin', `<div class="ruling ${v}"><div class="v">${v.toUpperCase()}</div>${esc(r.explanation)}
+      ${v === 'correct' ? `<div class="reveal"><b>Case closed.</b> ${esc(game.method)}<div style="margin-top:10px"><button class="btn gold again">Open a new case</button></div></div>` : ''}</div>`);
+    out.querySelectorAll('.again').forEach(x => x.onclick = () => $('newBtn').click());
+  } catch (err) { out.insertAdjacentHTML('afterbegin', `<div class="ruling">Ruling unavailable: ${esc(err.message)}</div>`); }
+  b.disabled = false; b.textContent = 'Accuse';
+};
+
+// ---------- new case ----------
+function renderPickers() {
+  $('themes').innerHTML = THEMES.map(t => `<button class="theme" aria-pressed="${pick.theme === t.id}" data-t="${esc(t.id)}"><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span></button>`).join('');
+  $('levels').innerHTML = LEVELS.map(l => `<button class="level" aria-pressed="${pick.level === l.id}" data-l="${l.id}">${l.name}</button>`).join('');
+  $('levelNote').textContent = LEVELS.find(l => l.id === pick.level).note;
+  document.querySelectorAll('.theme').forEach(b => b.onclick = () => { pick.theme = b.dataset.t; renderPickers(); });
+  document.querySelectorAll('.level').forEach(b => b.onclick = () => { pick.level = b.dataset.l; renderPickers(); });
+}
+$('newBtn').onclick = () => { document.body.classList.add('new'); renderPickers(); window.scrollTo(0, 0); };
+$('backBtn').onclick = () => document.body.classList.remove('new');
+$('startBtn').onclick = async () => {
+  const lvl = LEVELS.find(l => l.id === pick.level), theme = THEMES.find(t => t.id === pick.theme);
+  const b = $('startBtn'); b.disabled = true; $('working').hidden = false;
+  const prompt = `You are the Game Master of "Operation Golden Stapler", a whodunit. The trophy, the Golden Stapler, has been stolen.
+Setting: ${theme.id} (case name: "${theme.name}"). Difficulty: ${lvl.id}.
+Invent: one culprit, a motive, a method, exactly 5 fictional suspects, ${lvl.n} clues of which ${lvl.herrings} are red herrings.
+Fair-play rules:
+- The real clues together prove culprit AND motive; at least 3 real clues implicate the culprit.
+- No single clue names the culprit outright. At least one real clue breaks the culprit's claimed alibi.
+- Every innocent suspect's alibi holds against all clues. Each red herring is explained away by a real clue.
+- Clues are in-world artefacts. location "chat" = a chat channel post: title "#channel-name, when", content as lines "Name: message" (or a bot log). location "doc" = a shared file: title = file name, content = memo, log, list or table excerpt.
+- Suspects are fictional. Keep each clue under 80 words.
+Reply with JSON only, no commentary:
+{"title":"${theme.name}","announcement":"dramatic 2-3 sentence opening naming all 5 suspects","culprit":"exact suspect name","motive":"one sentence","method":"one or two sentences: how and when",
+"suspects":[{"name":"","role":"","motive":"","alibi":"short claim"}],
+"clues":[{"id":"kebab-case","location":"chat|doc","title":"","content":"","points_to":"exact suspect name","red_herring":false}]}`;
+  let failures = [];
+  try {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      $('workingText').textContent = attempt === 1 ? 'The Game Master is planting evidence…' : 'Fixing a plot hole and re-planting…';
+      const g = firstJSON(await ask(prompt + (failures.length ? `\n\nYour last attempt failed these checks, fix them: ${failures.join('; ')}` : ''), {modelTier: 'default'}));
+      failures = check(g);
+      if (!failures.length) {
+        game = g; opened = new Set(); active = null; caseNo += 1; save(); render();
+        document.body.classList.remove('new'); break;
+      }
+    }
+    if (failures.length) $('ncNote').textContent = `The Game Master's case did not pass its own checks (${failures.join('; ')}). Try again.`;
+  } catch (e) { $('ncNote').textContent = `Could not open a new case: ${e.message}`; }
+  b.disabled = false; $('working').hidden = true;
+};
+
+// ---------- persistence (this browser only) ----------
+function save() { try { localStorage.setItem('gs-game', JSON.stringify({game, opened: [...opened], caseNo})); } catch {} }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem('gs-game')); if (s && !check(s.game).length) { game = s.game; opened = new Set(s.opened); caseNo = s.caseNo; return; } } catch {}
+  game = JSON.parse($('fixture').textContent); opened = new Set();
+}
+load(); render();
+}
+</script>
+</body>
+</html>
