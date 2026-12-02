@@ -102,7 +102,11 @@ button.suspect.on{outline:2px solid var(--gold);outline-offset:1px;background:#f
 .bub.them{align-self:flex-start;background:var(--paper);color:var(--ink);border-bottom-left-radius:3px;box-shadow:0 6px 14px #00000059}
 .bub.them b{display:block;font-size:12px;color:#8a2f3a;margin-bottom:2px}
 .bub.ev{align-self:flex-end;background:transparent;border:1px dashed var(--gold);color:var(--gold);font-size:13px}
-.askrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;position:sticky;bottom:0;background:var(--desk);padding-top:8px}
+.askrow{flex:none;display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;padding-top:4px}
+section.viewer.int{overflow:hidden;gap:12px}
+.viewer.int .int-head{flex:none}
+.viewer.int .chatlog{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:#3a332d transparent}
+.bub i{color:#6f665a}
 .askrow input{flex:1 1 260px;min-height:44px;border-radius:8px;border:1px solid #3a332d;background:var(--desk);color:var(--cream);font-size:16px;padding:0 12px}
 .askrow select{flex:0 1 220px}
 .int-tip{font-size:13px;color:var(--muted)}
@@ -148,6 +152,7 @@ body.new .newcase{flex:1 1 auto;min-height:0;overflow-y:auto;padding:clamp(20px,
   main.board{flex-wrap:wrap;overflow:visible}
   nav.sources,section.viewer,aside.case,.scroller{overflow:visible;max-height:none}
   section.viewer{margin:0;padding:0}
+  section.viewer.int{overflow:visible}.viewer.int .chatlog{max-height:60vh}
 }
 @media (max-width:900px){header,main.board,.breaking{padding-left:16px;padding-right:16px}
  nav.sources,aside.case{max-width:none}nav.sources{flex-direction:row;flex-wrap:wrap}nav.sources>div{flex:1 1 240px}}
@@ -360,6 +365,7 @@ const gmBox = () => `<div class="gm"><div><div class="k">Game Master</div><p id=
   <button class="btn ghost" id="hintBtn">Ask for a hint</button></div>`;
 function renderViewer() {
   const v = $('viewer');
+  v.classList.toggle('int', String(active).startsWith('__int:'));
   if (String(active).startsWith('__int:')) { renderInterrogation(active.slice(6)); return; }
   const c = game.clues.find(x => x.id === active);
   if (!c) {
@@ -395,8 +401,9 @@ function bubbles(name) {
   if (!log.length) return `<p class="int-tip">Ask about their alibi, what they saw, or confront them with an exhibit you have examined. The guilty one lies, but evidence can make them crack.</p>`;
   return log.map(m => m.role === 'player' ? `<div class="bub me">${esc(m.text)}</div>`
     : m.role === 'evidence' ? `<div class="bub ev">Presented: ${esc(m.text)}</div>`
-    : `<div class="bub them"><b>${esc(name)}</b>${esc(m.text)}</div>`).join('');
+    : `<div class="bub them"><b>${esc(name)}</b>${stage(m.text)}</div>`).join('');
 }
+const stage = t => esc(t).replace(/\*([^*\n]+)\*/g, '<i>$1</i>');
 function renderInterrogation(name) {
   const s = game.suspects.find(x => x.name === name); if (!s) return;
   const ev = game.clues.filter(c => opened.has(c.id));
@@ -409,7 +416,7 @@ function renderInterrogation(name) {
       <button class="btn gold" id="askBtn" type="button">Ask</button>
     </div>
     ${ev.length ? '' : '<p class="int-tip">Open exhibits on the left to unlock evidence you can present.</p>'}`;
-  const v = $('viewer'); v.scrollTop = v.scrollHeight;
+  const cl = $('chatlog'); cl.scrollTop = cl.scrollHeight;
   $('askBtn').onclick = () => askSuspect(name);
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); askSuspect(name); } });
   $('q').focus();
@@ -445,7 +452,7 @@ Reply as ${name} only.`;
     const t = await ask(prompt, {modelTier: 'quick', onText: ({text}) => {
       last.text = text || '…';
       const bs = document.querySelectorAll('#chatlog .bub.them'); const b = bs[bs.length - 1];
-      if (b && active === '__int:' + name) { b.innerHTML = `<b>${esc(name)}</b>${esc(last.text)}`; $('viewer').scrollTop = $('viewer').scrollHeight; }
+      if (b && active === '__int:' + name) { b.innerHTML = `<b>${esc(name)}</b>${stage(last.text)}`; const cl = $('chatlog'); cl.scrollTop = cl.scrollHeight; }
     }});
     last.text = t.trim().replace(new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*'), '') || '(silence)';
   } catch (e) { last.text = `(${name} stares at you. The Game Master could not reach them: ${e.message})`; }
