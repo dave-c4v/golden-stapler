@@ -91,6 +91,7 @@ flowchart LR
 | CLI | `golden_stapler/cli.py` | Build a game, ask for a hint, accuse, from the terminal. |
 | Local server and UI | `server.py`, `ui/index.html` | Serves the public view and proxies hint and accuse calls. The solution never reaches the browser. |
 | Artifact page | `ui/play.html` | Self-contained noir UI. New case generation, hints and rulings via the artifact `sample` capability. Remembers the current game in the browser. |
+| Pictures | `ui/play.html` | Suspect mugshots drawn procedurally from each name (no AI call). A crime-scene floor plan Claude sketches as SVG after each new case, sanitised and shown as an `<img>` so no script in it can run. |
 | Code checks | `evals/checks.py` | Hard gate: 5 suspects, culprit is a suspect, every solution clue planted and no orphans, 3+ real clues on the culprit, 2+ red herrings. Audits the tool log. |
 | Eval runner | `evals/run_evals.py` | Builds games from seeds, runs the checks, solver and graders, and the fixture evals. Prints a scorecard and appends to `results/scores.csv`. |
 | Fixture | `fixtures/` | A hand-written case and 8 labelled accusations, so judging is scored against a known answer. |
@@ -201,5 +202,5 @@ appends a row to `results/scores.csv` with a note of what changed.
 - The artifact page generates in one shot rather than through the tool loop.
 - Small eval sets (4 dev seeds, 8 accusations): fine for a hackathon, too
   small for confident numbers.
-- Next: suspect interrogation, timed clue drops, a real Slack or Drive backend
+- Next: picture clues (camera stills, notes) generated as SVG, suspect interrogation, timed clue drops, a real Slack or Drive backend
   behind the same `Game` methods, server-side judging for the artifact.
